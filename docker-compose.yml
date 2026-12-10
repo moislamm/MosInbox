@@ -1,0 +1,57 @@
+services:
+  mosinbox:
+    build: .
+    image: mosinbox:2.4.1
+    container_name: mosinbox
+    restart: unless-stopped
+    ports:
+      - "8088:8080"
+      - "8443:8443"
+    environment:
+      MOSINBOX_DATA: /data
+      MOSINBOX_IMPORT: /import
+      MOSINBOX_MAX_UPLOAD_MB: "50"
+      MOSINBOX_SESSION_DAYS: "14"
+      # Optional AI document lookup (off by default; can also be set in
+      # Settings by an admin after first-run setup).
+      MOSINBOX_AI_ENABLED: "${MOSINBOX_AI_ENABLED:-false}"
+      MOSINBOX_AI_PROVIDER: "${MOSINBOX_AI_PROVIDER:-muse}"
+      MOSINBOX_AI_BASE_URL: "${MOSINBOX_AI_BASE_URL:-https://api.meta.ai/v1}"
+      MOSINBOX_AI_MODEL: "${MOSINBOX_AI_MODEL:-muse-spark-1.3}"
+      MODEL_API_KEY: "${MODEL_API_KEY:-}"
+      # Optional installer configuration (admin Settings override these).
+      MOSINBOX_BASE_URL: "${MOSINBOX_BASE_URL:-}"
+      MOSINBOX_TELEGRAM_TOKEN: "${MOSINBOX_TELEGRAM_TOKEN:-}"
+      MOSINBOX_RADIUS_SECRET: "${MOSINBOX_RADIUS_SECRET:-}"
+      MOSINBOX_ENTRA_SECRET: "${MOSINBOX_ENTRA_SECRET:-}"
+      # Optional scheduled backup (admin Settings -> Backup overrides these).
+      MOSINBOX_BACKUP_ENABLED: "${MOSINBOX_BACKUP_ENABLED:-false}"
+      MOSINBOX_BACKUP_DESTINATION: "${MOSINBOX_BACKUP_DESTINATION:-local}"
+      MOSINBOX_BACKUP_FREQUENCY: "${MOSINBOX_BACKUP_FREQUENCY:-daily}"
+      MOSINBOX_BACKUP_TIME: "${MOSINBOX_BACKUP_TIME:-02:30}"
+      MOSINBOX_BACKUP_RETENTION: "${MOSINBOX_BACKUP_RETENTION:-7}"
+      MOSINBOX_BACKUP_LOCAL_PATH: "${MOSINBOX_BACKUP_LOCAL_PATH:-/data/backups}"
+      MOSINBOX_BACKUP_S3_ENDPOINT: "${MOSINBOX_BACKUP_S3_ENDPOINT:-}"
+      MOSINBOX_BACKUP_S3_BUCKET: "${MOSINBOX_BACKUP_S3_BUCKET:-}"
+      MOSINBOX_BACKUP_S3_REGION: "${MOSINBOX_BACKUP_S3_REGION:-us-east-1}"
+      MOSINBOX_BACKUP_WEBDAV_URL: "${MOSINBOX_BACKUP_WEBDAV_URL:-}"
+      # HTTPS: place cert.pem/key.pem in ./certs (see docs/SUPPORT.md).
+      MOSINBOX_TLS_CERT: "${MOSINBOX_TLS_CERT:-/certs/cert.pem}"
+      MOSINBOX_TLS_KEY: "${MOSINBOX_TLS_KEY:-/certs/key.pem}"
+      MOSINBOX_TLS_PORT: "${MOSINBOX_TLS_PORT:-8443}"
+    volumes:
+      - mosinbox-data:/data
+      - ./import:/import
+      - ./certs:/certs:ro
+    mem_limit: 512m
+    cpus: 1.0
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=128m
+
+volumes:
+  mosinbox-data:
+    name: mosinbox-data

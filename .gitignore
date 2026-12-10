@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+certs/
+import/*
+!import/.gitkeep
+data/
+*.sqlite3*
+.env
